@@ -900,7 +900,8 @@
       "artist": "VΛRKËN",
       "file": "audio/1a1a8da3264cd95a.mp3",
       "cover": "covers/1a1a8da3264cd95a.jpg",
-      "added_at": "2026-12-08T18:42:06.047022+00:00"
+      "added_at": "2026-12-08T18:42:06.047022+00:00",
+      "published": false
     },
     {
       "id": "0f09d77769dd6684",
