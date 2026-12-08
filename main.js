@@ -93,17 +93,17 @@
     setCurrentArt();updateButtons();
     for(const item of document.querySelectorAll('.cover-item'))item.classList.toggle('active',Number(item.dataset.index)===state.current);
     if('mediaSession' in navigator && 'MediaMetadata' in window){
-      try{navigator.mediaSession.metadata=new MediaMetadata({title,artist:artist(track),album:'VΛRKËN RADIO',artwork:track.cover?[{src:new URL(track.cover,location.href).href,sizes:'512x512',type:'image/jpeg'}]:[]})}catch{}
+      try{navigator.mediaSession.metadata=new MediaMetadata({title,artist:artist(track),album:'VΛRKËN RADIO',artwork:track.cover?[{src:new URL(track.cover,location.href).href,sizes:'512x512',type:(/\.webp$/i.test(track.cover)?'image/webp':/\.png$/i.test(track.cover)?'image/png':'image/jpeg')}]:[]})}catch{}
     }
   }
   function selectTrack(i,play=true){
     const track=state.tracks[i];if(!track)return;
-    const src=mediaPath(track.file,'audio');if(!src){showToast('Fichier MP3 invalide');return}
+    const src=mediaPath(track.file,'audio');if(!src){showToast('Fichier audio invalide');return}
     const changed=i!==state.current;
     state.current=i;
     if(changed||!audio.currentSrc){audio.src=src;audio.load()}
     updatePlayer();updateURL();
-    if(play)audio.play().catch(()=>showToast('Lecture indisponible : vérifie le MP3'));
+    if(play)audio.play().catch(()=>showToast('Lecture audio indisponible'));
   }
   function nextIndex(){
     const size=state.tracks.length;if(!size)return -1;
@@ -178,7 +178,7 @@
     el.searchInput.addEventListener('input',()=>renderGrid(el.searchInput.value));
     audio.addEventListener('play',updateButtons);audio.addEventListener('pause',updateButtons);audio.addEventListener('ended',()=>{if(state.repeat==='one'){audio.currentTime=0;audio.play().catch(()=>{})}else next()});
     audio.addEventListener('timeupdate',timeUpdate);audio.addEventListener('loadedmetadata',timeUpdate);
-    audio.addEventListener('error',()=>{if(audio.src)showToast('Ce MP3 ne peut pas être chargé')});
+    audio.addEventListener('error',()=>{if(audio.src)showToast('Audio indisponible ou format non pris en charge par ce navigateur')});
     if('mediaSession' in navigator){
       for(const [name,fn] of [['play',()=>audio.play()],['pause',()=>audio.pause()],['previoustrack',previous],['nexttrack',next],['seekto',e=>{if(Number.isFinite(e.seekTime))audio.currentTime=e.seekTime}]]){
         try{navigator.mediaSession.setActionHandler(name,fn)}catch{}

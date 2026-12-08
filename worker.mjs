@@ -3,9 +3,12 @@ export default {
   async fetch(request, env) {
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 200 || !['GET', 'HEAD'].includes(request.method) ||
-        !new URL(request.url).pathname.endsWith('.mp3')) return asset;
+        !/\.(mp3|ogg|opus)$/i.test(new URL(request.url).pathname)) return asset;
 
     const headers = new Headers(asset.headers);
+    // VARKEN_OPUS_RANGE_V1
+    const mime = /\.(ogg|opus)$/i.test(new URL(request.url).pathname) ? 'audio/ogg' : 'audio/mpeg';
+    headers.set('Content-Type', mime);
     headers.set('Accept-Ranges', 'bytes');
     const full = () => new Response(asset.body, { status: 200, headers });
     const range = request.headers.get('Range');
@@ -29,7 +32,7 @@ export default {
     }
     headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
     headers.set('Content-Length', String(end - start + 1));
-    headers.set('Content-Type', 'audio/mpeg');
+    headers.set('Content-Type', mime);
     return new Response(new Uint8Array(bytes, start, end - start + 1), { status: 206, headers });
   }
 };
